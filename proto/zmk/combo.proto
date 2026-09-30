@@ -28,11 +28,18 @@ message ComboConfig {
     uint32 require_prior_idle_ms = 4;
     uint32 layer_mask = 5;
     bool slow_release = 6;
+    // Set by get_combos when the combo is a firmware (devicetree) default:
+    // either still loaded from devicetree or identical to one. Ignored on
+    // set_combo / add_combo.
+    bool is_default = 7;
 }
 
 message CombosResponse {
     repeated ComboConfig combos = 1;
     uint32 max_combos = 2;
+    // True when the firmware remembers default combos removed via Studio
+    // (they stay removed across reboots until a combo uses the same keys).
+    bool default_suppression = 3;
 }
 
 message SetComboRequest {
