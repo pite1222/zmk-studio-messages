@@ -37,8 +37,9 @@ message ComboConfig {
 message CombosResponse {
     repeated ComboConfig combos = 1;
     uint32 max_combos = 2;
-    // True when the firmware remembers default combos removed via Studio
-    // (they stay removed across reboots until a combo uses the same keys).
+    // True when the firmware supports RemoveComboRequest.suppress_default
+    // (default combos removed with it stay removed across reboots until a
+    // combo uses the same keys).
     bool default_suppression = 3;
 }
 
@@ -74,6 +75,11 @@ enum AddComboErrorCode {
 
 message RemoveComboRequest {
     uint32 index = 1;
+    // When true and the removed combo sits on the key-position set of a
+    // devicetree default, that default stays removed across reboots until a
+    // combo is placed on the same keys. When false (or unset), a removed
+    // default comes back on the next boot.
+    bool suppress_default = 2;
 }
 
 enum RemoveComboResponse {
