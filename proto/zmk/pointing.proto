@@ -129,6 +129,22 @@ message GetKeyRepeatRequest {
 message GetKeyRepeatResponse {
     KeyRepeatConfig config = 1;
 }
+// Coordinated auto idle-sleep: idle time before the central powers both halves
+// off. 0 = never sleep. Out-of-range values are clamped by the firmware.
+message SetSleepTimeoutRequest {
+    uint32 timeout_ms = 1;
+}
+message SetSleepTimeoutResponse {
+    oneof result {
+        bool ok = 1;
+        SetSensitivityErrorCode err = 2;
+    }
+}
+message GetSleepTimeoutRequest {
+}
+message GetSleepTimeoutResponse {
+    uint32 timeout_ms = 1; // 0 = never sleep
+}
 message Request {
     oneof request_type {
         SetSensitivityRequest set_sensitivity = 1;
@@ -141,6 +157,8 @@ message Request {
         GetAccelRequest get_accel = 8;
         SetKeyRepeatRequest set_key_repeat = 9;
         GetKeyRepeatRequest get_key_repeat = 10;
+        SetSleepTimeoutRequest set_sleep_timeout = 11;
+        GetSleepTimeoutRequest get_sleep_timeout = 12;
     }
 }
 message Response {
@@ -155,6 +173,8 @@ message Response {
         GetAccelResponse get_accel = 8;
         SetKeyRepeatResponse set_key_repeat = 9;
         GetKeyRepeatResponse get_key_repeat = 10;
+        SetSleepTimeoutResponse set_sleep_timeout = 11;
+        GetSleepTimeoutResponse get_sleep_timeout = 12;
     }
 }
 message Notification {
