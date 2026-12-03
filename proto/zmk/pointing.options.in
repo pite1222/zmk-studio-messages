@@ -1,2 +1,4 @@
 zmk.pointing.GetAutoLayerResponse.excluded_positions max_count:40 fixed_count:false
 zmk.pointing.SetAutoLayerRequest.excluded_positions max_count:40 fixed_count:false
+zmk.pointing.Macro.name max_size:25
+zmk.pointing.Macro.steps max_count:64 fixed_count:false

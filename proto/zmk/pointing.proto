@@ -145,6 +145,76 @@ message GetSleepTimeoutRequest {
 message GetSleepTimeoutResponse {
     uint32 timeout_ms = 1; // 0 = never sleep
 }
+// User macros (Conductor "User Macro" behavior, &umacro N).
+// A fixed number of slots, each a short list of steps run by the central half.
+// Key steps carry a ZMK encoded keycode (implicit mods << 24 | usage page << 16
+// | usage id), the same value &kp takes as param1. Only the keyboard (0x07) and
+// consumer (0x0C) pages are accepted. WAIT carries milliseconds.
+// PAUSE_FOR_RELEASE stops the run until the trigger key is released (so steps
+// before it act while the key is held, steps after it act on release).
+enum MacroStepType {
+    MACRO_STEP_NONE = 0;
+    MACRO_STEP_TAP = 1;
+    MACRO_STEP_PRESS = 2;
+    MACRO_STEP_RELEASE = 3;
+    MACRO_STEP_WAIT = 4;
+    MACRO_STEP_PAUSE_FOR_RELEASE = 5;
+}
+message MacroStep {
+    MacroStepType type = 1;
+    uint32 value = 2;
+}
+message Macro {
+    string name = 1;
+    uint32 tap_ms = 2;  // press-to-release time of TAP steps
+    uint32 wait_ms = 3; // gap after every key step
+    repeated MacroStep steps = 4;
+}
+enum MacroErrorCode {
+    MACRO_ERR_OK = 0;
+    MACRO_ERR_INVALID_SLOT = 1;
+    MACRO_ERR_INVALID = 2;
+    MACRO_ERR_STORAGE = 3;
+}
+message GetMacroInfoRequest {
+}
+message GetMacroInfoResponse {
+    uint32 slot_count = 1;
+    uint32 max_steps = 2;
+    uint32 max_name_bytes = 3;
+    uint32 max_wait_ms = 4;
+    uint32 max_tap_ms = 5;
+}
+message GetMacroRequest {
+    uint32 slot = 1;
+}
+message GetMacroResponse {
+    oneof result {
+        Macro macro = 1;
+        MacroErrorCode err = 2;
+    }
+}
+// Saves immediately. An empty step list clears the slot.
+message SetMacroRequest {
+    uint32 slot = 1;
+    Macro macro = 2;
+}
+message SetMacroResponse {
+    oneof result {
+        bool ok = 1;
+        MacroErrorCode err = 2;
+    }
+}
+// Runs a slot once as if its key were tapped (Studio "try it" field).
+message RunMacroRequest {
+    uint32 slot = 1;
+}
+message RunMacroResponse {
+    oneof result {
+        bool ok = 1;
+        MacroErrorCode err = 2;
+    }
+}
 message Request {
     oneof request_type {
         SetSensitivityRequest set_sensitivity = 1;
@@ -159,6 +229,10 @@ message Request {
         GetKeyRepeatRequest get_key_repeat = 10;
         SetSleepTimeoutRequest set_sleep_timeout = 11;
         GetSleepTimeoutRequest get_sleep_timeout = 12;
+        GetMacroInfoRequest get_macro_info = 13;
+        GetMacroRequest get_macro = 14;
+        SetMacroRequest set_macro = 15;
+        RunMacroRequest run_macro = 16;
     }
 }
 message Response {
@@ -175,6 +249,10 @@ message Response {
         GetKeyRepeatResponse get_key_repeat = 10;
         SetSleepTimeoutResponse set_sleep_timeout = 11;
         GetSleepTimeoutResponse get_sleep_timeout = 12;
+        GetMacroInfoResponse get_macro_info = 13;
+        GetMacroResponse get_macro = 14;
+        SetMacroResponse set_macro = 15;
+        RunMacroResponse run_macro = 16;
     }
 }
 message Notification {
