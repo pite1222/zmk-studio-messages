@@ -23,6 +23,8 @@ message Request {
         SetOsConfigRequest set_os_config = 12;
         bool get_flavor = 13;
         SetFlavorRequest set_flavor = 14;
+        bool get_hold_tap_timing = 15;
+        SetHoldTapTimingRequest set_hold_tap_timing = 16;
     }
 }
 
@@ -41,6 +43,8 @@ message Response {
         bool set_os_config = 12;
         GetFlavorResponse get_flavor = 13;
         bool set_flavor = 14;
+        GetHoldTapTimingResponse get_hold_tap_timing = 15;
+        bool set_hold_tap_timing = 16;
     }
 }
 
@@ -81,6 +85,33 @@ message GetTappingTermResponse {
 // devicetree-compiled flavor); 1 = hold-preferred, 2 = balanced, 3 = tap-preferred.
 message GetFlavorResponse {
     uint32 flavor = 1;
+}
+
+// Runtime hold-tap timing overrides for Layer-Tap (`lt_*`, typically `&lt`)
+// and Mod-Tap (`mt_*`, typically `&mt`). Each field is an independent sint32:
+//   INT32_MIN (-2147483648) = no override (use that behavior's keymap /
+//                             devicetree default)
+//   -1                      = disabled (same as ZMK `quick-tap-ms = <-1>` /
+//                             `require-prior-idle-ms = <-1>`)
+//   >= 0                    = override in milliseconds
+// Other negative values are invalid. Proto3 default 0 means 0 ms, not
+// "unset"; hosts must send all four fields on set_hold_tap_timing. nanopb
+// omits 0 on the wire, so an absent field reads back as 0. GET returns the
+// stored override using this same encoding (INT32_MIN when no override is
+// active).
+message SetHoldTapTimingRequest {
+    sint32 lt_quick_tap_ms = 1;
+    sint32 lt_require_prior_idle_ms = 2;
+    sint32 mt_quick_tap_ms = 3;
+    sint32 mt_require_prior_idle_ms = 4;
+}
+
+// Same encoding as SetHoldTapTimingRequest.
+message GetHoldTapTimingResponse {
+    sint32 lt_quick_tap_ms = 1;
+    sint32 lt_require_prior_idle_ms = 2;
+    sint32 mt_quick_tap_ms = 3;
+    sint32 mt_require_prior_idle_ms = 4;
 }
 
 message GetDeviceInfoResponse {
