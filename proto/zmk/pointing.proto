@@ -78,13 +78,16 @@ message GetPrecisionScaleRequest {
 message GetPrecisionScaleResponse {
     SensitivityScale precision = 1;
 }
-// Pointer acceleration: speed-dependent cursor gain. The gain ramps from 1.0x
-// up to (max_milli/1000)x as per-poll movement magnitude crosses `threshold`,
-// reaching the max after `range` additional counts/poll. enabled=false => linear.
+// Speed-dependent gain curve shared by pointer acceleration (set_accel /
+// get_accel) and scroll acceleration (set_scroll_accel / get_scroll_accel).
+// Each RPC pair stores an independent copy of these fields.
+// The gain ramps from 1.0x up to (max_milli/1000)x as per-poll movement
+// magnitude crosses `threshold`, reaching the max after `range` additional
+// counts/poll. enabled=false => linear.
 // Low-speed zone: below `slow_range` counts/poll the gain ramps from
 // (min_milli/1000)x to 1.0x — below 1000 decelerates slow movements for fine
-// pointing, above 1000 boosts them for a lighter feel. min_milli 0 or 1000 =
-// zone disabled (pre-0.6.10 behavior).
+// pointing/scrolling, above 1000 boosts them for a lighter feel. min_milli 0
+// or 1000 = zone disabled (pre-0.6.10 behavior).
 message AccelConfig {
     bool enabled = 1;
     uint32 max_milli = 2;   // max gain x1000 (2000 = 2.0x)
@@ -105,6 +108,22 @@ message SetAccelResponse {
 message GetAccelRequest {
 }
 message GetAccelResponse {
+    AccelConfig accel = 1;
+}
+// Scroll acceleration: same AccelConfig curve as pointer acceleration, applied
+// independently to scroll deltas. Does not change cursor AccelConfig.
+message SetScrollAccelRequest {
+    AccelConfig accel = 1;
+}
+message SetScrollAccelResponse {
+    oneof result {
+        bool ok = 1;
+        SetSensitivityErrorCode err = 2;
+    }
+}
+message GetScrollAccelRequest {
+}
+message GetScrollAccelResponse {
     AccelConfig accel = 1;
 }
 // Host-independent key auto-repeat (typematic). When enabled, a held
@@ -233,6 +252,8 @@ message Request {
         GetMacroRequest get_macro = 14;
         SetMacroRequest set_macro = 15;
         RunMacroRequest run_macro = 16;
+        SetScrollAccelRequest set_scroll_accel = 17;
+        GetScrollAccelRequest get_scroll_accel = 18;
     }
 }
 message Response {
@@ -253,6 +274,8 @@ message Response {
         GetMacroResponse get_macro = 14;
         SetMacroResponse set_macro = 15;
         RunMacroResponse run_macro = 16;
+        SetScrollAccelResponse set_scroll_accel = 17;
+        GetScrollAccelResponse get_scroll_accel = 18;
     }
 }
 message Notification {
